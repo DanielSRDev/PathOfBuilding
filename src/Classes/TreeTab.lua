@@ -1041,7 +1041,11 @@ function TreeTabClass:OpenMasteryPopup(node, viewPort)
 	for _, effect in pairs(node.masteryEffects) do
 		local assignedNodeId = isValueInTable(self.build.spec.masterySelections, effect.effect)
 		if not assignedNodeId or assignedNodeId == node.id then
-			t_insert(effects, {label = t_concat(effect.stats, " / "), id = effect.effect})
+			local labels = { }
+			for i, stat in ipairs(effect.stats) do
+				labels[i] = TTree("stats", stat)
+			end
+			t_insert(effects, {label = t_concat(labels, " / "), id = effect.effect})
 		end
 	end
 	--Check to make sure that the effects list has a potential mod to apply to a mastery
@@ -1054,7 +1058,7 @@ function TreeTabClass:OpenMasteryPopup(node, viewPort)
 			main:ClosePopup()
 		end)
 		controls.effect = new("PassiveMasteryControl"):PassiveMasteryControl({"TOPLEFT",nil,"TOPLEFT"}, {6, 25, 0, passiveMasteryControlHeight}, effects, self, node, controls.save)
-		main:OpenPopup(controls.effect.width + 12, controls.effect.height + 60, node.name, controls, nil, nil, "close")
+		main:OpenPopup(controls.effect.width + 12, controls.effect.height + 60, TTree("names", node.name), controls, nil, nil, "close")
 	end
 end
 

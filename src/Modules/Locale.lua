@@ -11,6 +11,8 @@
 
 local currentLanguage = "en"
 local strings = { }
+-- Game texts (passive tree names/stats...) shown in the interface only. Calculations keep using the English text.
+local treeStrings = { }
 
 -- The SimpleGraphic bitmap fonts only contain ASCII glyphs, so accented letters cannot be drawn.
 -- Translations are written with correct accents and converted to plain ASCII on load.
@@ -19,14 +21,14 @@ local renderAccents = false
 
 local accentMap = {
 	["á"] = "a", ["à"] = "a", ["â"] = "a", ["ã"] = "a", ["ä"] = "a",
-	["é"] = "e", ["è"] = "e", ["ê"] = "e",
-	["í"] = "i", ["ì"] = "i", ["î"] = "i",
+	["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e",
+	["í"] = "i", ["ì"] = "i", ["î"] = "i", ["ï"] = "i",
 	["ó"] = "o", ["ò"] = "o", ["ô"] = "o", ["õ"] = "o", ["ö"] = "o",
 	["ú"] = "u", ["ù"] = "u", ["û"] = "u", ["ü"] = "u",
 	["ç"] = "c",
 	["Á"] = "A", ["À"] = "A", ["Â"] = "A", ["Ã"] = "A",
 	["É"] = "E", ["Ê"] = "E",
-	["Í"] = "I",
+	["Í"] = "I", ["È"] = "E",
 	["Ó"] = "O", ["Ô"] = "O", ["Õ"] = "O",
 	["Ú"] = "U",
 	["Ç"] = "C",
@@ -44,6 +46,7 @@ end
 function SetLanguage(lang)
 	currentLanguage = "en"
 	strings = { }
+	treeStrings = { }
 	if not lang or lang == "en" then
 		return
 	end
@@ -61,6 +64,18 @@ function SetLanguage(lang)
 		strings = loaded
 		currentLanguage = lang
 	end
+	-- Optional passive tree texts: src/Locale/<lang>/Tree.lua (generated)
+	local treeOk, tree = pcall(LoadModule, "Locale/" .. lang .. "/Tree")
+	if treeOk and type(tree) == "table" then
+		for _, section in pairs(tree) do
+			if not renderAccents then
+				for key, value in pairs(section) do
+					section[key] = stripAccents(value)
+				end
+			end
+		end
+		treeStrings = tree
+	end
 end
 
 function GetLanguage()
@@ -76,6 +91,15 @@ function T(text, ...)
 		return string.format(translated, ...)
 	end
 	return translated
+end
+
+--- Translate a passive tree text for display. Never use the result for parsing or matching.
+---@param kind string "names", "stats", "misc" (reminder text) or "flavour"
+---@param text string English text from the tree data
+---@return string
+function TTree(kind, text)
+	local section = treeStrings[kind]
+	return section and section[text] or text
 end
 
 --- Return a display copy of a dropdown list with translated labels.
