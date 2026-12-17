@@ -85,11 +85,11 @@ end
 
 function FolderListClass:OnSelDelete(index, folder)
 	if NewFileSearch(folder.fullFileName.."/*") or NewFileSearch(folder.fullFileName.."/*", true) then
-		main:OpenMessagePopup("Delete Folder", "The folder is not empty.")
+		main:OpenMessagePopup(T("Delete Folder"), T("The folder is not empty."))
 	else
 		local res, msg = RemoveDir(folder.fullFileName)
 		if not res then
-			main:OpenMessagePopup("Error", "Couldn't delete '"..folder.fullFileName.."': "..msg)
+			main:OpenMessagePopup(T("Error"), T("Couldn't delete '%s': %s", folder.fullFileName, msg))
 			return
 		end
 		self:BuildList() 

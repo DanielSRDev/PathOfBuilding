@@ -216,25 +216,25 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 			SetDrawLayer(nil, 0)
 		end
 	end
-	self.controls.levelScalingButton = new("ButtonControl"):ButtonControl({"LEFT",self.controls.pointDisplay,"RIGHT"}, {7, 0, 50, 20}, self.characterLevelAutoMode and "Auto" or "Manual", function()
+	self.controls.levelScalingButton = new("ButtonControl"):ButtonControl({"LEFT",self.controls.pointDisplay,"RIGHT"}, {7, 0, 50, 20}, self.characterLevelAutoMode and T("Auto") or T("Manual"), function()
 		self.characterLevelAutoMode = not self.characterLevelAutoMode
-		self.controls.levelScalingButton.label = self.characterLevelAutoMode and "Auto" or "Manual"
+		self.controls.levelScalingButton.label = self.characterLevelAutoMode and T("Auto") or T("Manual")
 		self.configTab:BuildModList()
 		self.modFlag = true
 		self.buildFlag = true
 	end)
-	self.controls.characterLevel = new("EditControl"):EditControl({"LEFT",self.controls.levelScalingButton,"RIGHT"}, {5, 0, 106, 20}, "", "Level", "%D", 3, function(buf)
+	self.controls.characterLevel = new("EditControl"):EditControl({"LEFT",self.controls.levelScalingButton,"RIGHT"}, {5, 0, 106, 20}, "", T("Level"), "%D", 3, function(buf)
 		self.characterLevel = m_min(m_max(tonumber(buf) or 1, 1), 100)
 		self.configTab:BuildModList()
 		self.modFlag = true
 		self.buildFlag = true
 		self.characterLevelAutoMode = false
-		self.controls.levelScalingButton.label = "Manual"
+		self.controls.levelScalingButton.label = T("Manual")
 	end)
 	self.controls.characterLevel:SetText(self.characterLevel)
 	self.controls.characterLevel.tooltipFunc = function(tooltip)
 		if tooltip:CheckForUpdate(self.characterLevel) then
-			tooltip:AddLine(16, "Experience multiplier:")
+			tooltip:AddLine(16, T("Experience multiplier:"))
 			local playerLevel = self.characterLevel
 			local safeZone = 3 + m_floor(playerLevel / 16)
 			for level, expLevel in ipairs(self.data.monsterExperienceLevelMap) do
@@ -268,7 +268,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 				self.spec:SetWindowTitleWithBuildClass()
 				self.buildFlag = true
 			else
-				main:OpenConfirmPopup("Class Change", "Changing class to "..value.label.." will reset your passive tree.\nThis can be avoided by connecting one of the "..value.label.." starting nodes to your tree.", "Continue", function()
+				main:OpenConfirmPopup(T("Class Change"), T("Changing class to %s will reset your passive tree.\nThis can be avoided by connecting one of the %s starting nodes to your tree.", value.label, value.label), T("Continue"), function()
 					self.spec:SelectClass(value.classId)
 					self.spec:AddUndoState()
 					self.spec:SetWindowTitleWithBuildClass()
@@ -291,7 +291,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 		self.buildFlag = true
 	end)
 	self.controls.secondaryAscendDrop = new("DropDownControl"):DropDownControl({"LEFT",self.controls.ascendDrop,"RIGHT"}, {4, 0, 160, 20}, {
-		{ label = "None", ascendClassId = 0 },
+		{ label = T("None"), ascendClassId = 0 },
 	}, function(index, value)
 		if not value or not self.spec then
 			return
@@ -390,7 +390,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 	end)
 	self.controls.modeCompare.locked = function() return self.viewMode == "COMPARE" end
 	-- Skills
-	self.controls.mainSkillLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.anchorSideBar,"TOPLEFT"}, {0, 80, 300, 16}, "^7Main Skill:")
+	self.controls.mainSkillLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.anchorSideBar,"TOPLEFT"}, {0, 80, 300, 16}, T("^7Main Skill:"))
 	self.controls.mainSocketGroup = new("DropDownControl"):DropDownControl({"TOPLEFT",self.controls.mainSkillLabel,"BOTTOMLEFT"}, {0, 2, 300, 18}, nil, function(index, value)
 		self.mainSocketGroup = index
 		self.modFlag = true
@@ -416,7 +416,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 		self.modFlag = true
 		self.buildFlag = true
 	end)
-	self.controls.mainSkillStageCountLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.mainSkillPart,"BOTTOMLEFT",true}, {0, 3, 0, 16}, "^7Stages:") {
+	self.controls.mainSkillStageCountLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.mainSkillPart,"BOTTOMLEFT",true}, {0, 3, 0, 16}, T("^7Stages:")) {
 		shown = function()
 			return self.controls.mainSkillStageCount:IsShown()
 		end,
@@ -428,7 +428,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 		self.modFlag = true
 		self.buildFlag = true
 	end)
-	self.controls.mainSkillMineCountLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.mainSkillStageCountLabel,"BOTTOMLEFT",true}, {0, 3, 0, 16}, "^7Active Mines:") {
+	self.controls.mainSkillMineCountLabel = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.mainSkillStageCountLabel,"BOTTOMLEFT",true}, {0, 3, 0, 16}, T("^7Active Mines:")) {
 		shown = function()
 			return self.controls.mainSkillMineCount:IsShown()
 		end,
@@ -469,7 +469,7 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 			tooltip:AddLine(14, colorCodes.TIP.."Tip: You can drag items from the Items tab onto this dropdown to equip them onto the minion.")
 		end
 	end
-	self.controls.mainSkillMinionLibrary = new("ButtonControl"):ButtonControl({"LEFT",self.controls.mainSkillMinion,"RIGHT"}, {2, 0, 120, 18}, "Manage Spectres...", function()
+	self.controls.mainSkillMinionLibrary = new("ButtonControl"):ButtonControl({"LEFT",self.controls.mainSkillMinion,"RIGHT"}, {2, 0, 120, 18}, T("Manage Spectres..."), function()
 		self:OpenSpectreLibrary()
 	end)
 	self.controls.mainSkillMinionSkill = new("DropDownControl"):DropDownControl({"TOPLEFT",self.controls.mainSkillMinion,"BOTTOMLEFT",true}, {0, 2, 200, 16}, nil, function(index, value)
@@ -1297,7 +1297,7 @@ function buildMode:UpdateSecondaryAscendancyDropdown(forceListUpdate)
 		or self.secondaryAscendDropLegacySelection ~= selectedLegacyAscendancy
 	then
 		local entries = {
-			{ label = "None", ascendClassId = 0 },
+			{ label = T("None"), ascendClassId = 0 },
 		}
 		if altAscendancies then
 			local sortable = { }
@@ -1562,28 +1562,28 @@ end
 function buildMode:OpenConversionPopup()
 	local controls = { }
 	local currentVersion = treeVersions[latestTreeVersion].display
-	controls.note = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, colorCodes.TIP..[[
+	controls.note = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, colorCodes.TIP..T[[
 Info:^7 You are trying to load a build created for a version of Path of Exile that is
 not supported by us. You will have to convert it to the current game version to load it.
 To use a build newer than the current supported game version, you may have to update.
 To use a build older than the current supported game version, we recommend loading it
 in an older version of Path of Building Community instead.
 ]])
-	controls.label = new("LabelControl"):LabelControl(nil, {0, 110, 0, 16}, colorCodes.WARNING..[[
+	controls.label = new("LabelControl"):LabelControl(nil, {0, 110, 0, 16}, colorCodes.WARNING..T[[
 Warning:^7 Converting a build to a different game version may have side effects.
 For example, if the passive tree has changed, then some passives may be deallocated.
 You should create a backup copy of the build before proceeding.
 ]])
-	controls.convert = new("ButtonControl"):ButtonControl(nil, {-40, 170, 120, 20}, "Convert to ".. currentVersion, function()
+	controls.convert = new("ButtonControl"):ButtonControl(nil, {-40, 170, 120, 20}, T("Convert to %s", currentVersion), function()
 		main:ClosePopup()
 		self:Shutdown()
 		self:Init(self.dbFileName, self.buildName, nil, true)
 	end)
-	controls.cancel = new("ButtonControl"):ButtonControl(nil, {60, 170, 70, 20}, "Cancel", function()
+	controls.cancel = new("ButtonControl"):ButtonControl(nil, {60, 170, 70, 20}, T("Cancel"), function()
 		main:ClosePopup()
 		self:CloseBuild()
 	end)
-	main:OpenPopup(580, 200, "Game Version", controls, "convert", nil, "cancel")
+	main:OpenPopup(580, 200, T("Game Version"), controls, "convert", nil, "cancel")
 end
 
 function buildMode:OpenSavePopup(mode)
@@ -1593,13 +1593,13 @@ function buildMode:OpenSavePopup(mode)
 		["UPDATE"] = "before updating?",
 	}
 	local controls = { }
-	controls.label = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, "^7This build has unsaved changes.\nDo you want to save them "..modeDesc[mode])
-	controls.save = new("ButtonControl"):ButtonControl(nil, {-90, 70, 80, 20}, "Save", function()
+	controls.label = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, T("^7This build has unsaved changes.\nDo you want to save them %s", T(modeDesc[mode])))
+	controls.save = new("ButtonControl"):ButtonControl(nil, {-90, 70, 80, 20}, T("Save"), function()
 		main:ClosePopup()
 		self.actionOnSave = mode
 		self:SaveDBFile()
 	end)
-	controls.noSave = new("ButtonControl"):ButtonControl(nil, {0, 70, 80, 20}, "Don't Save", function()
+	controls.noSave = new("ButtonControl"):ButtonControl(nil, {0, 70, 80, 20}, T("Don't Save"), function()
 		main:ClosePopup()
 		if mode == "LIST" then
 			self:CloseBuild()
@@ -1609,10 +1609,10 @@ function buildMode:OpenSavePopup(mode)
 			launch:ApplyUpdate(launch.updateAvailable)
 		end
 	end)
-	controls.close = new("ButtonControl"):ButtonControl(nil, {90, 70, 80, 20}, "Cancel", function()
+	controls.close = new("ButtonControl"):ButtonControl(nil, {90, 70, 80, 20}, T("Cancel"), function()
 		main:ClosePopup()
 	end)
-	main:OpenPopup(300, 100, "Save Changes", controls)
+	main:OpenPopup(300, 100, T("Save Changes"), controls)
 end
 
 function buildMode:OpenSaveAsPopup()
@@ -1632,13 +1632,13 @@ function buildMode:OpenSaveAsPopup()
 			end
 		end
 	end
-	controls.label = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, "^7Enter new build name:")
+	controls.label = new("LabelControl"):LabelControl(nil, {0, 20, 0, 16}, T("^7Enter new build name:"))
 	controls.edit = new("EditControl"):EditControl(nil, {0, 40, 450, 20},
 	not self.dbFileName and main.predefinedBuildName or (self.buildName or self.dbFileName):gsub("[\\/:%*%?\"<>|%c]", "-"), nil, "\\/:%*%?\"<>|%c", 100, function(buf)
 		updateBuildName()
 	end)
-	controls.folderLabel = new("LabelControl"):LabelControl({"TOPLEFT",nil,"TOPLEFT"}, {10, 70, 0, 16}, "^7Folder:")
-	controls.newFolder = new("ButtonControl"):ButtonControl({"TOPLEFT",nil,"TOPLEFT"}, {100, 67, 94, 20}, "New Folder...", function()
+	controls.folderLabel = new("LabelControl"):LabelControl({"TOPLEFT",nil,"TOPLEFT"}, {10, 70, 0, 16}, T("^7Folder:"))
+	controls.newFolder = new("ButtonControl"):ButtonControl({"TOPLEFT",nil,"TOPLEFT"}, {100, 67, 94, 20}, T("New Folder..."), function()
 		main:OpenNewFolderPopup(main.buildPath..controls.folder.subPath, function(newFolderName)
 			if newFolderName then
 				controls.folder:OpenFolder(newFolderName)
@@ -1652,7 +1652,7 @@ function buildMode:OpenSaveAsPopup()
 	controls.folder.sortMode = self.saveAsSortMode
 	controls.folder:SortList()
 
-	controls.save = new("ButtonControl"):ButtonControl(nil, {-45, 525, 80, 20}, "Save", function()
+	controls.save = new("ButtonControl"):ButtonControl(nil, {-45, 525, 80, 20}, T("Save"), function()
 		main:ClosePopup()
 		self.dbFileName = newFileName
 		self.buildName = newBuildName
@@ -1660,7 +1660,7 @@ function buildMode:OpenSaveAsPopup()
 		self:SaveDBFile()
 		self.spec:SetWindowTitleWithBuildClass()
 	end)
-	controls.close = new("ButtonControl"):ButtonControl(nil, {45, 525, 80, 20}, "Cancel", function()
+	controls.close = new("ButtonControl"):ButtonControl(nil, {45, 525, 80, 20}, T("Cancel"), function()
 		main:ClosePopup()
 		self.actionOnSave = nil
 	end)
@@ -1673,17 +1673,17 @@ function buildMode:OpenSaveAsPopup()
 	end
 
 	controls.buildSortMode = new("DropDownControl"):DropDownControl({ "TOPRIGHT", nil, "TOPRIGHT" }, { -10, 70, 120, 18 }, {
-		{ label = "Sort By Name", mode = "NAME" },
-		{ label = "Sort By Last Edited", mode = "EDITED" },
+		{ label = T("Sort By Name"), mode = "NAME" },
+		{ label = T("Sort By Last Edited"), mode = "EDITED" },
 	}, function(index, value)
 		self.saveAsSortMode = value.mode
 		controls.folder.sortMode = value.mode
 		controls.folder:SortList()
 	end)
-	controls.buildSortMode.tooltipText = "Sort folders by name or date modified."
+	controls.buildSortMode.tooltipText = T("Sort folders by name or date modified.")
 	controls.buildSortMode:SelByValue(self.saveAsSortMode, "mode")
 
-	main:OpenPopup(470, 555, self.dbFileName and "Save As" or "Save", controls, "save", "edit", "close")
+	main:OpenPopup(470, 555, self.dbFileName and T("Save As") or T("Save"), controls, "save", "edit", "close")
 end
 
 -- Open the spectre library popup
@@ -1867,24 +1867,24 @@ function buildMode:OpenSpectreLibrary()
 		checkbox.shown = true
 		controls[controlName] = checkbox
 	end
-	controls.sortMonsterCheckboxShowAll = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT", controls.source, "BOTTOMLEFT"}, {184, 2, 26, 26}, "", monsterTypeCheckboxChange("recommendedList"), "By default only recommended Spectres are shown.\nEnable this box to show all Spectres.", false)
-	controls.sortMonsterCheckboxFilterCorpse = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT", controls.source, "BOTTOMLEFT"}, {89, 2, 26, 26}, "", monsterTypeCheckboxChange("corpseList"), "Hide Spectres found in Acts or Maps and only show\nItemised Corpses obtainable through trade or Rituals.", false)
-	controls.showOnlyCorpseLabel =new("LabelControl"):LabelControl({"RIGHT",controls.sortMonsterCheckboxFilterCorpse,"LEFT"}, {-5, 0, 0, 16}, "Corpse Only:")
-	controls.showAllLabel =new("LabelControl"):LabelControl({"RIGHT",controls.sortMonsterCheckboxShowAll,"LEFT"}, {-5, 0, 0, 16}, "Show All:")
-	controls.save = new("ButtonControl"):ButtonControl(nil, {-45, 420, 80, 20}, "Save", function()
+	controls.sortMonsterCheckboxShowAll = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT", controls.source, "BOTTOMLEFT"}, {184, 2, 26, 26}, "", monsterTypeCheckboxChange("recommendedList"), T("By default only recommended Spectres are shown.\nEnable this box to show all Spectres."), false)
+	controls.sortMonsterCheckboxFilterCorpse = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT", controls.source, "BOTTOMLEFT"}, {89, 2, 26, 26}, "", monsterTypeCheckboxChange("corpseList"), T("Hide Spectres found in Acts or Maps and only show\nItemised Corpses obtainable through trade or Rituals."), false)
+	controls.showOnlyCorpseLabel =new("LabelControl"):LabelControl({"RIGHT",controls.sortMonsterCheckboxFilterCorpse,"LEFT"}, {-5, 0, 0, 16}, T("Corpse Only:"))
+	controls.showAllLabel =new("LabelControl"):LabelControl({"RIGHT",controls.sortMonsterCheckboxShowAll,"LEFT"}, {-5, 0, 0, 16}, T("Show All:"))
+	controls.save = new("ButtonControl"):ButtonControl(nil, {-45, 420, 80, 20}, T("Save"), function()
 		self.spectreList = destList
 		self.modFlag = true
 		self.buildFlag = true
 		main:ClosePopup()
 	end)
-	controls.cancel = new("ButtonControl"):ButtonControl(nil, {45, 420, 80, 20}, "Cancel", function()
+	controls.cancel = new("ButtonControl"):ButtonControl(nil, {45, 420, 80, 20}, T("Cancel"), function()
 		main:ClosePopup()
 	end)
-	controls.noteLine1 = new("LabelControl"):LabelControl({"TOP",controls.save,"BOTTOM"}, {45, -60, 0, 16}, "^7Spectres in your Library must be assigned to an active")
-	controls.noteLine2 = new("LabelControl"):LabelControl({"TOP",controls.save,"BOTTOM"}, {45, -42, 0, 16}, "^7Raise Spectre gem for their buffs and curses to activate")
-	local spectrePopup = main:OpenPopup(720, 450, "Spectre Library", controls)
+	controls.noteLine1 = new("LabelControl"):LabelControl({"TOP",controls.save,"BOTTOM"}, {45, -60, 0, 16}, T("^7Spectres in your Library must be assigned to an active"))
+	controls.noteLine2 = new("LabelControl"):LabelControl({"TOP",controls.save,"BOTTOM"}, {45, -42, 0, 16}, T("^7Raise Spectre gem for their buffs and curses to activate"))
+	local spectrePopup = main:OpenPopup(720, 450, T("Spectre Library"), controls)
 	spectrePopup:SelectControl(spectrePopup.controls.source.controls.searchText)
-	controls.minionNameLabel = new("LabelControl"):LabelControl({"TOP",controls.source,"TOP"}, {230, -50, 0, 18}, "Minion Stats")
+	controls.minionNameLabel = new("LabelControl"):LabelControl({"TOP",controls.source,"TOP"}, {230, -50, 0, 18}, T("Minion Stats"))
 	controls.minionNameLabel.Draw = function(self, view)
 		local xPos, yPos = self:GetPos()
 		SetDrawColor(colorCodes.RELIC)
@@ -1892,9 +1892,9 @@ function buildMode:OpenSpectreLibrary()
 		SetDrawColor(0,0,0,1)
 		DrawImage(nil, xPos-76, yPos-8, 241, 34)
 		SetDrawColor(1, 1, 1)
-		DrawString(xPos + 45, yPos, "CENTER_X", 18, "VAR BOLD", self.labelText or "Monster Stats")
+		DrawString(xPos + 45, yPos, "CENTER_X", 18, "VAR BOLD", self.labelText or T("Monster Stats"))
 	end
-	controls.minionGemLevelLabel = new("LabelControl"):LabelControl({"BOTTOM", controls.minionNameLabel, "TOP"}, {24, 271, 0, 16}, "^7Gem Level:")
+	controls.minionGemLevelLabel = new("LabelControl"):LabelControl({"BOTTOM", controls.minionNameLabel, "TOP"}, {24, 271, 0, 16}, T("^7Gem Level:"))
 	controls.minionGemLevel = new("EditControl"):EditControl({"LEFT", controls.minionGemLevelLabel, "RIGHT"}, {4, 0, 60, 20}, 20, nil, "%D", 3, function()
 		if self.lastSelectedMinion then
 			UpdateMinionDisplay(self.lastSelectedMinion)
@@ -1985,7 +1985,7 @@ function buildMode:OpenSpectreLibrary()
 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.blockValue)
 		end
 	end
-	controls.resistsLabel = new("LabelControl"):LabelControl({"TOP",controls.evasionLabel,"TOP"}, {1, 54, 0, 16}, "RESISTS")
+	controls.resistsLabel = new("LabelControl"):LabelControl({"TOP",controls.evasionLabel,"TOP"}, {1, 54, 0, 16}, T("RESISTS"))
 	controls.resistsLabel.Draw = function(self, view)
 		local xPos, yPos = self:GetPos()
 		local boxWidth, boxHeight = 120, 50
@@ -2002,7 +2002,7 @@ function buildMode:OpenSpectreLibrary()
 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.resistsValue)
 		end
 	end
-	controls.movementSpeedLabel = new("LabelControl"):LabelControl({"TOP",controls.blockLabel,"TOP"}, {61, 54, 0, 16}, "MOVEMENT SPEED")
+	controls.movementSpeedLabel = new("LabelControl"):LabelControl({"TOP",controls.blockLabel,"TOP"}, {61, 54, 0, 16}, T("MOVEMENT SPEED"))
 	controls.movementSpeedLabel.Draw = function(self, view)
 		local xPos, yPos = self:GetPos()
 		local boxWidth, boxHeight = 244, 50
@@ -2019,7 +2019,7 @@ function buildMode:OpenSpectreLibrary()
 			DrawString(xPos + (labelWidth / 2), yPos + 24, "CENTER_X", 16, "VAR", self.movementSpeedValue)
 		end
 	end
-	controls.spawnLocations = new("SpawnListControl"):SpawnListControl({"TOP", controls.movementSpeedLabel, "TOP"}, {2, 73, 244, 68}, self.data, nil, "^7Spawns:")
+	controls.spawnLocations = new("SpawnListControl"):SpawnListControl({"TOP", controls.movementSpeedLabel, "TOP"}, {2, 73, 244, 68}, self.data, nil, T("^7Spawns:"))
 end
 
 function buildMode:UpdateClassDropdowns(treeVersion)
@@ -2072,7 +2072,7 @@ function buildMode:OpenSimilarPopup()
 
 	-- controls.similarBuildList.shown = not controls.similarBuildList:IsShown()
 
-	controls.close = new("ButtonControl"):ButtonControl(nil, {0, height() - (padding + 20) / 2, 80, 20}, "Close", function()
+	controls.close = new("ButtonControl"):ButtonControl(nil, {0, height() - (padding + 20) / 2, 80, 20}, T("Close"), function()
 		main:ClosePopup()
 	end)
 	-- used in PopupDialog to dynamically size the popup
@@ -2083,7 +2083,7 @@ function buildMode:OpenSimilarPopup()
 		end
 		controls.close.y = height() - 35
 	end
-	main:OpenPopup(width, height(), "Similar Builds", controls, nil, nil, nil, nil, resizeFunc)
+	main:OpenPopup(width, height(), T("Similar Builds"), controls, nil, nil, nil, nil, resizeFunc)
 end
 
 -- Refresh the set of controls used to select main group/skill/minion
@@ -2096,7 +2096,7 @@ function buildMode:RefreshSkillSelectControls(controls, mainGroup, suffix)
   controls.mainSocketGroup:CheckDroppedWidth(true)
 	if controls.warnings then controls.warnings.shown = #controls.warnings.lines > 0 end
 	if #controls.mainSocketGroup.list == 0 then
-		controls.mainSocketGroup.list[1] = { val = 1, label = "<No skills added yet>" }
+		controls.mainSocketGroup.list[1] = { val = 1, label = T("<No skills added yet>") }
 		controls.mainSkill.shown = false
 		controls.mainSkillPart.shown = false
 		controls.mainSkillMineCount.shown = false
@@ -2465,7 +2465,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
 						local breakdownColour = labelColor ~= "^7" and hexToRGB(labelColor) or colourCodeMap[labelColor]
 						t_insert(statBoxList, {
 							height = 16,
-							labelColor..statData.label..":",
+							labelColor..T(statData.label)..":",
 							formattedStat,
 							breakdown = breakdown,
 							modNames = statData.modNames,
@@ -2484,7 +2484,7 @@ function buildMode:AddDisplayStatList(statList, actor, actorName)
 				end
 			elseif statData.label and statData.condFunc and statData.condFunc(actor.output) then
 				t_insert(statBoxList, {
-					height = 16, labelColor..statData.label..":",
+					height = 16, labelColor..T(statData.label)..":",
 					"^7"..actor.output[statData.labelStat].."%^x808080" .. " (" .. statData.val  .. ")",})
 			elseif not statBoxList[#statBoxList] or statBoxList[#statBoxList][1] then
 				t_insert(statBoxList, { height = 6 })
@@ -2614,7 +2614,7 @@ function buildMode:CompareStatList(tooltip, statList, actor, baseOutput, compare
 
 				valStr = formatNumSep(valStr)
 
-				local line = s_format("%s%s %s", color, valStr, statData.label)
+				local line = s_format("%s%s %s", color, valStr, T(statData.label))
 				local pcPerPt = ""
 				if statData.compPercent and statVal1 ~= 0 and statVal2 ~= 0 then
 					local pc = statVal1 / statVal2 * 100 - 100
@@ -2684,7 +2684,7 @@ do
 		end
 		if req[1] then
 			local fontSizeBig = main.showFlavourText and 18 or 16
-			tooltip:AddLine(fontSizeBig, "^x7F7F7FRequires "..table.concat(req, "^x7F7F7F, "), "FONTIN SC")
+			tooltip:AddLine(fontSizeBig, "^x7F7F7F"..T("Requires").." "..table.concat(req, "^x7F7F7F, "), "FONTIN SC")
 			tooltip:AddSeparator(10)
 		end
 		wipeTable(req)
@@ -2784,7 +2784,7 @@ function buildMode:SaveDBFile()
 	end
 	local file = io.open(self.dbFileName, "w+")
 	if not file then
-		main:OpenMessagePopup("Error", "Couldn't save the build file:\n"..self.dbFileName.."\nMake sure the save folder exists and is writable.")
+		main:OpenMessagePopup(T("Error"), T("Couldn't save the build file:\n%s\nMake sure the save folder exists and is writable.", self.dbFileName))
 		return true
 	end
 	file:write(xmlText)
@@ -2806,9 +2806,9 @@ end
 
 -- Opens the build set manager
 function buildMode:OpenBuildSetManagePopup()
-	main:OpenPopup(400, 290, "Manage Loadouts", {
+	main:OpenPopup(400, 290, T("Manage Loadouts"), {
 		new("BuildSetListControl"):BuildSetListControl(nil, { 0, 50, 380, 200 }, self),
-		new("ButtonControl"):ButtonControl(nil, { 0, 260, 90, 20 }, "Done", function()
+		new("ButtonControl"):ButtonControl(nil, { 0, 260, 90, 20 }, T("Done"), function()
 			main:ClosePopup()
 			if self.activeLoadout and self.activeLoadout > 0 then
 				self.controls.buildLoadouts:SetSel(self.activeLoadout + 1)

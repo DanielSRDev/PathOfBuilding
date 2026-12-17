@@ -103,6 +103,7 @@ function main:Init()
 	self.buildSortMode = "NAME"
 	self.connectionProtocol = 0
 	self.nodePowerTheme = "RED/BLUE"
+	self.language = "en"
 	self.colorPositive = defaultColorCodes.POSITIVE
 	self.colorNegative = defaultColorCodes.NEGATIVE
 	self.colorHighlight = defaultColorCodes.HIGHLIGHT
@@ -601,6 +602,10 @@ function main:LoadSettings(ignoreBuild)
 				if node.attrib.nodePowerTheme then
 					self.nodePowerTheme = node.attrib.nodePowerTheme
 				end
+				if node.attrib.language then
+					self.language = node.attrib.language
+					SetLanguage(self.language)
+				end
 				if node.attrib.colorPositive then
 					updateColorCode("POSITIVE", node.attrib.colorPositive)
 					self.colorPositive = node.attrib.colorPositive
@@ -798,6 +803,7 @@ function main:SaveSettings()
 		proxyURL = launch.proxyURL,
 		buildPath = (self.buildPath ~= self.defaultBuildPath and self.buildPath or nil),
 		nodePowerTheme = self.nodePowerTheme,
+		language = self.language,
 		colorPositive = self.colorPositive,
 		colorNegative = self.colorNegative,
 		colorHighlight = self.colorHighlight,
@@ -885,6 +891,7 @@ function main:OpenOptionsPopup(savedState)
 	-- NOTE: update both this and the `controls.cancel` section below, when adding new options
 	savedState = savedState or {
 		nodePowerTheme = self.nodePowerTheme,
+		language = self.language,
 		colorPositive = self.colorPositive,
 		colorNegative = self.colorNegative,
 		colorHighlight = self.colorHighlight,
@@ -1017,6 +1024,17 @@ function main:OpenOptionsPopup(savedState)
 	controls.nodePowerThemeLabel = new("LabelControl"):LabelControl({ "RIGHT", controls.nodePowerTheme, "LEFT" }, { defaultLabelSpacingPx, 0, 0, 16 }, "^7Node Power colours:")
 	controls.nodePowerTheme.tooltipText = "Changes the colour scheme used for the node power display on the passive tree."
 	controls.nodePowerTheme:SelByValue(self.nodePowerTheme, "theme")
+
+	nextRow()
+	controls.language = new("DropDownControl"):DropDownControl({ "TOPLEFT", controls.sectionAnchor, "TOPLEFT" }, { currentX + defaultLabelPlacementX, currentY, 150, 18 }, {
+		{ label = "English", lang = "en" },
+		{ label = "Portugues (Brasil)", lang = "pt-BR" },
+	}, function(index, value)
+		self.language = value.lang
+	end)
+	controls.languageLabel = new("LabelControl"):LabelControl({ "RIGHT", controls.language, "LEFT" }, { defaultLabelSpacingPx, 0, 0, 16 }, "^7Language / Idioma:")
+	controls.language.tooltipText = "Interface language. Restart Path of Building to apply.\nIdioma da interface. Reinicie o Path of Building para aplicar."
+	controls.language:SelByValue(self.language, "lang")
 
 	nextRow()
 	controls.colorPositive = new("EditControl"):EditControl({ "TOPLEFT", controls.sectionAnchor, "TOPLEFT" }, { currentX + defaultLabelPlacementX, currentY, 100, 18 }, tostring(self.colorPositive:gsub('^(^)', '0')), nil, nil, 8, function(buf)
@@ -1243,6 +1261,7 @@ function main:OpenOptionsPopup(savedState)
 	end)
 	controls.cancel = new("ButtonControl"):ButtonControl({ "BOTTOM", nil, "BOTTOM" }, {45, -10, 80, 20}, "Cancel", function()
 		self.nodePowerTheme = savedState.nodePowerTheme
+		self.language = savedState.language
 		self.colorPositive = savedState.colorPositive
 		updateColorCode("POSITIVE", self.colorPositive)
 		self.colorNegative = savedState.colorNegative

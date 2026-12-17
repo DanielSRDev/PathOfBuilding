@@ -12,6 +12,33 @@
 local currentLanguage = "en"
 local strings = { }
 
+-- The SimpleGraphic bitmap fonts only contain ASCII glyphs, so accented letters cannot be drawn.
+-- Translations are written with correct accents and converted to plain ASCII on load.
+-- Set to true once the renderer supports these characters.
+local renderAccents = false
+
+local accentMap = {
+	["á"] = "a", ["à"] = "a", ["â"] = "a", ["ã"] = "a", ["ä"] = "a",
+	["é"] = "e", ["è"] = "e", ["ê"] = "e",
+	["í"] = "i", ["ì"] = "i", ["î"] = "i",
+	["ó"] = "o", ["ò"] = "o", ["ô"] = "o", ["õ"] = "o", ["ö"] = "o",
+	["ú"] = "u", ["ù"] = "u", ["û"] = "u", ["ü"] = "u",
+	["ç"] = "c",
+	["Á"] = "A", ["À"] = "A", ["Â"] = "A", ["Ã"] = "A",
+	["É"] = "E", ["Ê"] = "E",
+	["Í"] = "I",
+	["Ó"] = "O", ["Ô"] = "O", ["Õ"] = "O",
+	["Ú"] = "U",
+	["Ç"] = "C",
+}
+
+--- Replace accented letters (UTF-8, 2 bytes) with their ASCII base letter.
+---@param text string
+---@return string
+local function stripAccents(text)
+	return (text:gsub("[\195][\128-\191]", accentMap))
+end
+
 --- Load a language table from src/Locale/<lang>.lua. "en" (or a missing file) clears the table.
 ---@param lang string
 function SetLanguage(lang)
@@ -26,6 +53,11 @@ function SetLanguage(lang)
 		return
 	end
 	if type(loaded) == "table" then
+		if not renderAccents then
+			for key, value in pairs(loaded) do
+				loaded[key] = stripAccents(value)
+			end
+		end
 		strings = loaded
 		currentLanguage = lang
 	end
@@ -46,5 +78,3 @@ function T(text, ...)
 	return translated
 end
 
--- PROOF OF CONCEPT: hardcoded language until a selector exists in Options.
-SetLanguage("pt-BR")
