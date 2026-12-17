@@ -50,7 +50,7 @@ function CustomModBlockClass:CustomModBlockControl(anchor, rect, configTab, bloc
 		configTab.build.buildFlag = true
 	end)
 
-	self.controls.addModBtn = new("ButtonControl"):ButtonControl({"LEFT", self.controls.titleEdit, "RIGHT"}, {6, 0, 58, 18}, "^7Add Mod", function()
+	self.controls.addModBtn = new("ButtonControl"):ButtonControl({"LEFT", self.controls.titleEdit, "RIGHT"}, {6, 0, 58, 18}, T("^7Add Mod"), function()
 		configModBrowser.OpenAddModPopup(self.configTab, blockData)
 	end)
 
@@ -72,7 +72,7 @@ function CustomModBlockClass:CustomModBlockControl(anchor, rect, configTab, bloc
 					local output = calcFunc()
 					blockData.enabled = curState
 					configTab:BuildModList()
-					configTab.build:AddStatComparesToTooltip(tooltip, calcBase, output, curState and "^7Disabling this group will give you:" or "^7Enabling this group will give you:")
+					configTab.build:AddStatComparesToTooltip(tooltip, calcBase, output, T(curState and "^7Disabling this group will give you:" or "^7Enabling this group will give you:"))
 				end
 			end
 		end
@@ -173,12 +173,12 @@ function ConfigTabClass:ConfigTab(build)
 	self.controls.setSelect.enabled = function()
 		return #self.configSetOrderList > 1
 	end
-	self.controls.setLabel = new("LabelControl"):LabelControl({ "RIGHT", self.controls.setSelect, "LEFT" }, { -2, 0, 0, 16 }, "^7Config set:")
-	self.controls.setManage = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.setSelect, "RIGHT" }, { 4, 0, 90, 20 }, "Manage...", function()
+	self.controls.setLabel = new("LabelControl"):LabelControl({ "RIGHT", self.controls.setSelect, "LEFT" }, { -2, 0, 0, 16 }, T("^7Config set:"))
+	self.controls.setManage = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.setSelect, "RIGHT" }, { 4, 0, 90, 20 }, T("Manage..."), function()
 		self:OpenConfigSetManagePopup()
 	end)
 
-	self.controls.search = new("EditControl"):EditControl({ "TOPLEFT", self.controls.sectionAnchor, "TOPLEFT" }, { 8, 15, 360, 20 }, "", "Search", "%c", 100, function()
+	self.controls.search = new("EditControl"):EditControl({ "TOPLEFT", self.controls.sectionAnchor, "TOPLEFT" }, { 8, 15, 360, 20 }, "", T("Search"), "%c", 100, function()
 		self:UpdateControls()
 	end, nil, nil, true)
 	self.controls.toggleConfigs = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.search, "RIGHT" }, { 10, 0, 200, 20 }, function()
@@ -195,10 +195,12 @@ function ConfigTabClass:ConfigTab(build)
 	local function searchMatch(varData)
 		local searchStr = self.controls.search.buf:lower():gsub("[%-%.%+%[%]%$%^%%%?%*]", "%%%0")
 		if searchStr and searchStr:match("%S") then
-			local label = StripEscapes(varData.label or ""):lower()
-			local err, match = PCall(string.matchOrPattern, label, searchStr)
-			if not err and match then
-				return true
+			-- Match both the English and the translated label
+			for _, label in ipairs({ varData.label or "", T(varData.label or "") }) do
+				local err, match = PCall(string.matchOrPattern, StripEscapes(label):lower(), searchStr)
+				if not err and match then
+					return true
+				end
 			end
 			return false
 		end
@@ -262,7 +264,7 @@ function ConfigTabClass:ConfigTab(build)
 	local lastSection
 	for _, varData in ipairs(varList) do
 		if varData.section then
-			lastSection = new("SectionControl"):SectionControl({"TOPLEFT",self.controls.search,"BOTTOMLEFT"}, {0, 0, 360, 0}, varData.section)
+			lastSection = new("SectionControl"):SectionControl({"TOPLEFT",self.controls.search,"BOTTOMLEFT"}, {0, 0, 360, 0}, T(varData.section))
 			lastSection.varControlList = { }
 			lastSection.col = varData.col
 			lastSection.collapsed = false
@@ -297,7 +299,7 @@ function ConfigTabClass:ConfigTab(build)
 		else
 			local control
 			if varData.type == "check" then
-				control = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label, function(state)
+				control = new("CheckBoxControl"):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, T(varData.label), function(state)
 					self.configSets[self.activeConfigSetId].input[varData.var] = state
 					self:AddUndoState()
 					self:BuildModList()
@@ -315,7 +317,14 @@ function ConfigTabClass:ConfigTab(build)
 					self.build.buildFlag = true
 				end)
 			elseif varData.type == "list" then
-				control = new("DropDownControl"):DropDownControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 118, 16}, varData.list, function(index, value)
+				-- Display copy of the list with translated labels; values stay the same
+				local displayList = { }
+				for i, entry in ipairs(varData.list) do
+					local displayEntry = copyTable(entry, true)
+					displayEntry.label = entry.label and T(entry.label)
+					displayList[i] = displayEntry
+				end
+				control = new("DropDownControl"):DropDownControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 118, 16}, displayList, function(index, value)
 					self.configSets[self.activeConfigSetId].input[varData.var] = value.val
 					self:AddUndoState()
 					self:BuildModList()
@@ -378,7 +387,7 @@ function ConfigTabClass:ConfigTab(build)
 			end
 
 			if varData.tooltip then
-				t_insert(tooltipFuncs, varData.tooltip)
+				t_insert(tooltipFuncs, type(varData.tooltip) == "string" and T(varData.tooltip) or varData.tooltip)
 			end
 
 			if varData.ifNode then
@@ -392,7 +401,7 @@ function ConfigTabClass:ConfigTab(build)
 					end
 				end))
 				t_insert(tooltipFuncs, listOrSingleIfTooltip(varData.ifNode, function(ifOption)
-					return "This option is specific to '"..self.build.spec.nodes[ifOption].dn.."'."
+					return T("This option is specific to '%s'.", self.build.spec.nodes[ifOption].dn)
 				end))
 			end
 			if varData.ifOption then
@@ -668,7 +677,7 @@ function ConfigTabClass:ConfigTab(build)
 			end
 			local labelControl = control
 			if varData.label and varData.type ~= "check" then
-				labelControl = new("LabelControl"):LabelControl({"RIGHT",control,"LEFT"}, {-4, 0, 0, DrawStringWidth(14, "VAR", varData.label) > 228 and 12 or 14}, "^7"..varData.label)
+				labelControl = new("LabelControl"):LabelControl({"RIGHT",control,"LEFT"}, {-4, 0, 0, DrawStringWidth(14, "VAR", T(varData.label)) > 228 and 12 or 14}, "^7"..T(varData.label))
 				t_insert(self.controls, labelControl)
 			end
 			if varData.var then
@@ -750,7 +759,7 @@ function ConfigTabClass:ConfigTab(build)
 					local cur = inputs[varData.var]
 					local def = self:GetDefaultState(varData.var, type(cur))
 					if not shown and cur ~= nil and cur ~= def then
-						tooltip:AddLine(14, colorCodes.NEGATIVE.."This config option is conditional with missing source and is invalid.")
+						tooltip:AddLine(14, colorCodes.NEGATIVE..T("This config option is conditional with missing source and is invalid."))
 					else
 						-- avoid adding comparisons for number inputs as the
 						-- input gets applied as soon as the user types, which
@@ -788,8 +797,8 @@ function ConfigTabClass:ConfigTab(build)
 								-- we restore the previous state if the user
 								-- hasn't actually clicked
 								self.build.buildFlag = buildFlag
-								local prefix = (varData.type == "check") and "^7Toggling this" or "^7Selecting this"
-								self.build:AddStatComparesToTooltip(tooltip, self.calcBase, outputCache[key], prefix .. " option will give you:")
+								local header = (varData.type == "check") and T("^7Toggling this option will give you:") or T("^7Selecting this option will give you:")
+								self.build:AddStatComparesToTooltip(tooltip, self.calcBase, outputCache[key], header)
 								-- clear tooltip if it only has our separator
 								if #tooltip.lines == 1 then
 									tooltip:Clear()
@@ -815,7 +824,7 @@ function ConfigTabClass:ConfigTab(build)
 	end
 	self.controls.scrollBar = new("ScrollBarControl"):ScrollBarControl({"TOPRIGHT",self,"TOPRIGHT"}, {0, 0, 18, 0}, 50, "VERTICAL", true)
 	if self.customSection then
-		self.controls.customModsAddBlock = new("ButtonControl"):ButtonControl({"TOPLEFT", self.customSection, "TOPLEFT"}, {8, 0, 120, 20}, "^7Add Mod Group", function()
+		self.controls.customModsAddBlock = new("ButtonControl"):ButtonControl({"TOPLEFT", self.customSection, "TOPLEFT"}, {8, 0, 120, 20}, T("^7Add Mod Group"), function()
 			local customModsList = self.configSets[self.activeConfigSetId].customModsList
 			t_insert(customModsList, { title = "Group " .. (#customModsList + 1), enabled = true, text = "" })
 			self:UpdateCustomModsControls()
@@ -1270,9 +1279,9 @@ function ConfigTabClass:RestoreUndoState(state)
 end
 
 function ConfigTabClass:OpenConfigSetManagePopup()
-	main:OpenPopup(370, 290, "Manage Config Sets", {
+	main:OpenPopup(370, 290, T("Manage Config Sets"), {
 		new("ConfigSetListControl"):ConfigSetListControl(nil, {0, 50, 350, 200}, self),
-		new("ButtonControl"):ButtonControl(nil, {0, 260, 90, 20}, "Done", function()
+		new("ButtonControl"):ButtonControl(nil, {0, 260, 90, 20}, T("Done"), function()
 			main:ClosePopup()
 		end),
 	})
