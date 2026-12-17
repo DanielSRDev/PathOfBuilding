@@ -268,7 +268,7 @@ local function addOAuthControls(self)
 				self.oauthLoading = false
 			end
 			if self.build.spec:CountAllocNodes() > 0 then
-				main:OpenConfirmPopup("Character Import", "Importing the passive tree will overwrite your current tree.",
+				main:OpenConfirmPopup(T("Character Import"), T("Importing the passive tree will overwrite your current tree."),
 					"Import", function()
 						self.oauthLoading = true
 						main.api:DownloadCharacter(realm.realmCode, selectedName, importHandler)
@@ -394,10 +394,10 @@ local function addAccountNameControls(self)
 
 	self.controls.siteRemoveAccount.tooltipFunc = function(tooltip)
 		tooltip:Clear()
-		tooltip:AddLine(16, "^7Removes account from the dropdown list")
+		tooltip:AddLine(16, T("^7Removes account from the dropdown list"))
 	end
 
-	self.controls.siteAccountNameMissingDiscriminator = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.siteAccountName, "BOTTOMLEFT" }, { 0, 8, 0, 16 }, "^1Missing discriminator e.g. #1234")
+	self.controls.siteAccountNameMissingDiscriminator = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.siteAccountName, "BOTTOMLEFT" }, { 0, 8, 0, 16 }, T("^1Missing discriminator e.g. #1234"))
 	self.controls.siteAccountNameMissingDiscriminator.shown = function()
 		return not self.controls.siteAccountName.buf:match("[#%-]%d%d%d%d$") and self.controls.siteAccountName.buf ~= ""
 	end
@@ -430,7 +430,7 @@ local function addAccountNameControls(self)
 		{ 8, 0, 170, 20 }, "Passive Tree and Jewels", function()
 			local realm = self.controls.siteAccountRealm:GetSelValue()
 			if self.build.spec:CountAllocNodes() > 0 then
-				main:OpenConfirmPopup("Character Import", "Importing the passive tree will overwrite your current tree.",
+				main:OpenConfirmPopup(T("Character Import"), T("Importing the passive tree will overwrite your current tree."),
 					"Import", function()
 						self:DownloadPassiveTree(realm)
 					end)
@@ -501,10 +501,10 @@ function ImportTabClass:ImportTab(build)
 		{ 0, 18, 650, 182 }, "Build Sharing")
 	self.controls.generateCodeLabel = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.sectionBuild, "TOPLEFT" },
 		{ 6, 14, 0, 16 }, "^7Generate a code to share this build with other Path of Building users:")
-	self.controls.generateCode = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.generateCodeLabel, "RIGHT" }, { 4, 0, 80, 20 }, "Generate", function()
+	self.controls.generateCode = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.generateCodeLabel, "RIGHT" }, { 4, 0, 80, 20 }, T("Generate"), function()
 		self.controls.generateCodeOut:SetText(common.base64.encode(Deflate(self.build:SaveDB("code"))):gsub("+","-"):gsub("/","_"))
 	end)
-	self.controls.enablePartyExportBuffs = new("CheckBoxControl"):CheckBoxControl({"LEFT",self.controls.generateCode,"RIGHT"}, {100, 0, 18}, "Export Support", function(state)
+	self.controls.enablePartyExportBuffs = new("CheckBoxControl"):CheckBoxControl({"LEFT",self.controls.generateCode,"RIGHT"}, {100, 0, 18}, T("Export Support"), function(state)
 		self.build.partyTab.enableExportBuffs = state
 		self.build.buildFlag = true
 	end, "This is for party play, to export support character, it enables the exporting of auras, curses and modifiers to the enemy", false)
@@ -512,7 +512,7 @@ function ImportTabClass:ImportTab(build)
 	self.controls.generateCodeOut.enabled = function()
 		return #self.controls.generateCodeOut.buf > 0
 	end
-	self.controls.generateCodeCopy = new("ButtonControl"):ButtonControl({"LEFT",self.controls.generateCodeOut,"RIGHT"}, {8, 0, 60, 20}, "Copy", function()
+	self.controls.generateCodeCopy = new("ButtonControl"):ButtonControl({"LEFT",self.controls.generateCodeOut,"RIGHT"}, {8, 0, 60, 20}, T("Copy"), function()
 		Copy(self.controls.generateCodeOut.buf)
 		self.controls.generateCodeOut:SetText("")
 	end)
@@ -537,14 +537,14 @@ function ImportTabClass:ImportTab(build)
 		self.exportWebsiteSelected = selectedWebsite.id
 	end)
 	self.controls.exportFrom:SelByValue(self.exportWebsiteSelected or main.lastExportWebsite or "Pastebin", "id")
-	self.controls.generateCodeByLink = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.exportFrom, "RIGHT" }, { 8, 0, 100, 20 }, "Share", function()
+	self.controls.generateCodeByLink = new("ButtonControl"):ButtonControl({ "LEFT", self.controls.exportFrom, "RIGHT" }, { 8, 0, 100, 20 }, T("Share"), function()
 		local exportWebsite = exportWebsitesList[self.controls.exportFrom.selIndex]
 		local subScriptId = buildSites.UploadBuild(self.controls.generateCodeOut.buf, exportWebsite)
 		if subScriptId then
 			self.controls.generateCodeOut:SetText("")
-			self.controls.generateCodeByLink.label = "Creating link..."
+			self.controls.generateCodeByLink.label = T("Creating link...")
 			launch:RegisterSubScript(subScriptId, function(pasteLink, errMsg)
-				self.controls.generateCodeByLink.label = "Share"
+				self.controls.generateCodeByLink.label = T("Share")
 				if errMsg then
 					main:OpenMessagePopup(exportWebsite.id, "Error creating link:\n"..errMsg)
 				else
@@ -569,8 +569,8 @@ function ImportTabClass:ImportTab(build)
 		end
 		return #self.controls.generateCodeOut.buf > 0
 	end
-	self.controls.generateCodeNote = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.generateCodeOut,"BOTTOMLEFT"}, {0, 4, 0, 14}, "^7Note: this code can be very long; you can use 'Share' to shrink it.")
-	self.controls.importCodeHeader = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.generateCodeNote,"BOTTOMLEFT"}, {0, 26, 0, 16}, "^7To import a build, enter URL or code here:")
+	self.controls.generateCodeNote = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.generateCodeOut,"BOTTOMLEFT"}, {0, 4, 0, 14}, T("^7Note: this code can be very long; you can use 'Share' to shrink it."))
+	self.controls.importCodeHeader = new("LabelControl"):LabelControl({"TOPLEFT",self.controls.generateCodeNote,"BOTTOMLEFT"}, {0, 26, 0, 16}, T("^7To import a build, enter URL or code here:"))
 
 	local importCodeHandle = function (buf)
 		self.importCodeSite = nil
@@ -647,7 +647,7 @@ function ImportTabClass:ImportTab(build)
 		end
 
 		if self.controls.importCodeMode.selIndex == 1 then
-			main:OpenConfirmPopup("Build Import", colorCodes.WARNING.."Warning:^7 Importing to the current build will erase ALL existing data for this build.", "Import", function()
+			main:OpenConfirmPopup(T("Build Import"), colorCodes.WARNING.."Warning:^7 Importing to the current build will erase ALL existing data for this build.", T("Import"), function()
 				self.build:Shutdown()
 				self.build:Init(self.build.dbFileName, self.build.buildName, self.importCodeXML, false, self.importCodeSite and self.controls.importCodeIn.buf or nil)
 				self.build.viewMode = "TREE"
@@ -658,7 +658,7 @@ function ImportTabClass:ImportTab(build)
 				if self.build.compareTab:ImportBuild(self.importCodeXML, "Imported comparison") then
 					self.build.viewMode = "COMPARE"
 				else
-					main:OpenMessagePopup("Import Error", "Failed to import build for comparison.")
+					main:OpenMessagePopup(T("Import Error"), T("Failed to import build for comparison."))
 				end
 			end
 		else
@@ -678,11 +678,11 @@ function ImportTabClass:ImportTab(build)
 	self.controls.importCodeState.label = function()
 		return self.importCodeDetail or ""
 	end
-	self.controls.importCodeMode = new("DropDownControl"):DropDownControl({"TOPLEFT",self.controls.importCodeIn,"BOTTOMLEFT"}, {0, 4, 200, 20}, { "Import to this build", "Import to a new build", "Import as comparison" })
+	self.controls.importCodeMode = new("DropDownControl"):DropDownControl({"TOPLEFT",self.controls.importCodeIn,"BOTTOMLEFT"}, {0, 4, 200, 20}, { T("Import to this build"), T("Import to a new build"), T("Import as comparison") })
 	self.controls.importCodeMode.enabled = function()
 		return (self.build.dbFileName or self.controls.importCodeMode.selIndex == 3) and self.importCodeValid
 	end
-	self.controls.importCodeGo = new("ButtonControl"):ButtonControl({"LEFT",self.controls.importCodeMode,"RIGHT"}, {8, 0, 160, 20}, "Import", function()
+	self.controls.importCodeGo = new("ButtonControl"):ButtonControl({"LEFT",self.controls.importCodeMode,"RIGHT"}, {8, 0, 160, 20}, T("Import"), function()
 		if self.importCodeSite and not self.importCodeXML then
 			self.importCodeFetching = true
 			local selectedWebsite = buildSites.websiteList[self.importCodeSite]
@@ -987,7 +987,7 @@ function ImportTabClass:DownloadSiteCharacterList(realm)
 						})
 					end
 					t_insert(self.controls.siteCharSelectLeague.list, {
-						label = "All",
+						label = T("All"),
 					})
 					-- set the league combo to the last used if possible, used for previously imported characters
 					if self.lastLeague then

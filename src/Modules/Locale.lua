@@ -78,3 +78,26 @@ function T(text, ...)
 	return translated
 end
 
+--- Return a display copy of a dropdown list with translated labels.
+--- Entries are shallow-copied so values used as keys (val, id, gemLevel...) stay untouched.
+--- Use this when building a control from a table defined at module load time.
+---@param list table
+---@return table
+function TranslateList(list)
+	local out = { }
+	for i, entry in ipairs(list) do
+		if type(entry) == "table" then
+			local copy = { }
+			for k, v in pairs(entry) do
+				copy[k] = v
+			end
+			if type(entry.label) == "string" then
+				copy.label = T(entry.label)
+			end
+			out[i] = copy
+		else
+			out[i] = type(entry) == "string" and T(entry) or entry
+		end
+	end
+	return out
+end
