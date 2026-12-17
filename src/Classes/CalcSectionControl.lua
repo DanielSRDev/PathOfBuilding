@@ -448,16 +448,16 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
 		-- Label
 		if not enabled then
 			local lx = isOverlay and drawX + 4 or drawX + 3
-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..(subSec.label or ""))
+			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..T(subSec.label or ""))
 		else
 			local lx = isOverlay and drawX + 4 or drawX + 3
 			local textColor = "^7"
-			if not isOverlay and self.calcsTab:SearchMatch(subSec.label) then
+			if not isOverlay and (self.calcsTab:SearchMatch(subSec.label) or self.calcsTab:SearchMatch(T(subSec.label or ""))) then
 				textColor = colorCodes.HIGHLIGHT
 			end
-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..(subSec.label or "")..":")
+			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..T(subSec.label or "")..":")
 			if subSec.data.extra then
-				local ex = lx + DrawStringWidth(16, "VAR BOLD", subSec.label) + (isOverlay and 12 or 10)
+				local ex = lx + DrawStringWidth(16, "VAR BOLD", T(subSec.label)) + (isOverlay and 12 or 10)
 				DrawString(ex, lineY + 3, "LEFT", 16, "VAR", "^7"..formatCalcStr(subSec.data.extra, actor))
 			end
 		end
@@ -495,13 +495,13 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
 						if rowData.label then
 							SetDrawColor(rowData.bgCol or "^0")
 							DrawImage(nil, drawX + 2, lineY + 2, 130, 18)
-							if self.calcsTab:SearchMatch(rowData.label) then
+							if self.calcsTab:SearchMatch(rowData.label) or self.calcsTab:SearchMatch(T(rowData.label)) then
 								textColor = colorCodes.HIGHLIGHT
 							end
-							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..rowData.label.."^7:")
+							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..T(rowData.label).."^7:")
 						end
 					elseif rowData.label then
-						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..rowData.label.."^7:")
+						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..T(rowData.label).."^7:")
 					end
 					for colour, colData in ipairs(rowData) do
 						local cellX = isOverlay and (drawX + (colData.xOffset or 134)) or colData.x

@@ -38,7 +38,7 @@ function CalcsTabClass:CalcsTab(build)
 	self.colWidth = 230
 	self.sectionList = { }
 
-	self.controls.search = new("EditControl"):EditControl({"TOPLEFT",self,"TOPLEFT"}, {4, 5, 260, 20}, "", "Search", "%c", 100, nil, nil, nil, true)
+	self.controls.search = new("EditControl"):EditControl({"TOPLEFT",self,"TOPLEFT"}, {4, 5, 260, 20}, "", T("Search"), "%c", 100, nil, nil, nil, true)
 	t_insert(self.controls, self.controls.search)
 
 	-- Special section for skill/mode selection
@@ -94,7 +94,7 @@ function CalcsTabClass:CalcsTab(build)
 			control = new("CheckBoxControl"):CheckBoxControl(nil, {0, 0, 18}, nil, function(state)
 				self.input.showMinion = state
 				self:AddUndoState()
-			end, "Show stats for the minion instead of the player.")
+			end, T("Show stats for the minion instead of the player."))
 		}, },
 		{ label = "Minion", flag = "minion", { controlName = "mainSkillMinion",
 			control = new("DropDownControl"):DropDownControl(nil, {0, 0, 160, 16}, nil, function(index, value)
@@ -110,7 +110,7 @@ function CalcsTabClass:CalcsTab(build)
 			end)
 		} },
 		{ label = "Spectre Library", flag = "spectre", { controlName = "mainSkillMinionLibrary",
-			control = new("ButtonControl"):ButtonControl(nil, {0, 0, 100, 16}, "Manage Spectres...", function()
+			control = new("ButtonControl"):ButtonControl(nil, {0, 0, 100, 16}, T("Manage Spectres..."), function()
 				self.build:OpenSpectreLibrary()
 			end)
 		} },
@@ -125,11 +125,17 @@ function CalcsTabClass:CalcsTab(build)
 		} },
 		{ label = "Calculation Mode", { 
 			controlName = "mode", 
-			control = new("DropDownControl"):DropDownControl(nil, {0, 0, 100, 16}, buffModeDropList, function(index, value)
+			control = new("DropDownControl"):DropDownControl(nil, {0, 0, 100, 16}, (function()
+				local list = { }
+				for i, entry in ipairs(buffModeDropList) do
+					list[i] = { label = T(entry.label), buffMode = entry.buffMode }
+				end
+				return list
+			end)(), function(index, value)
 				self.input.misc_buffMode = value.buffMode
 				self:AddUndoState()
 				self.build.buildFlag = true
-			end, [[
+			end, T[[
 This controls the calculation of the stats shown in this tab.
 The stats in the sidebar are always shown in Effective DPS mode, regardless of this setting.
 
