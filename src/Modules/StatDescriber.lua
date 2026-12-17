@@ -7,6 +7,7 @@ local pairs = pairs
 local ipairs = ipairs
 local t_insert = table.insert
 local s_format = string.format
+local t_concat = table.concat
 
 local scopes = { }
 
@@ -210,6 +211,80 @@ local function applySpecial(val, spec)
 	end
 end
 
+local function buildValues(statList, stats, copy)
+	local val = { }
+	local stat
+	for i, s in ipairs(statList) do
+		if stats[s] then
+			if type(stats[s]) == "number" then
+				val[i] = { min = stats[s], max = stats[s] }
+			else
+				val[i] = copy and copyTable(stats[s]) or stats[s]
+			end
+			stat = s
+		else
+			val[i] = { min = 0, max = 0 }
+		end
+		val[i].fmt = "d"
+	end
+	return val, stat
+end
+
+local function formatDescription(desc, val)
+	for _, spec in ipairs(desc) do
+		applySpecial(val, spec)
+	end
+	return (desc.text:gsub("{(%d)}", function(n) 
+		local v = val[tonumber(n)+1]
+		if v.min == v.max then
+			return s_format("%"..v.fmt, v.min)
+		else
+			return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
+		end
+	end):gsub("{}", function() 
+		local v = val[1]
+		if v.min == v.max then
+			return s_format("%"..v.fmt, v.min)
+		else
+			return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
+		end
+	end):gsub("{:%+?d}", function() 
+		local v = val[1]
+		if v.min == v.max then
+			return s_format("%"..v.fmt, v.min)
+		else
+			return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
+		end
+	end):gsub("{(%d):(%+?)d}", function(n, fmt)
+		local v = val[tonumber(n)+1]
+		if v.min == v.max then
+			return s_format("%"..fmt..v.fmt, v.min)
+		elseif fmt == "+" then
+			if v.max < 0 then
+				return s_format("-(%d-%d)", -v.min, -v.max)
+			else
+				return s_format("+(%d-%d)", v.min, v.max)
+			end
+		else
+			return s_format("(%"..fmt..v.fmt.."-%"..fmt..v.fmt..")", v.min, v.max)
+		end
+	end):gsub("%%%%","%%"))
+end
+
+-- Translated descriptions for the current interface language (display only), loaded on first use
+local translationCache = { }
+local function getTranslations(scopeName)
+	local lang = GetLanguage and GetLanguage() or "en"
+	if lang == "en" then
+		return nil
+	end
+	local key = lang .. "/" .. scopeName
+	if translationCache[key] == nil then
+		translationCache[key] = LoadLocaleData and LoadLocaleData("StatDescriptions/" .. scopeName) or false
+	end
+	return translationCache[key] or nil
+end
+
 return function(stats, scopeName, quality)
 	local rootScope = getScope(scopeName)
 
@@ -221,7 +296,7 @@ return function(stats, scopeName, quality)
 				if scope[s] then
 					local descriptor = scope[scope[s]]
 					if descriptor[1] then
-						describeStats[descriptor.stats[1]] = { depth = depth, order = scope[s], description = scope[scope[s]] }
+						describeStats[descriptor.stats[1]] = { depth = depth, order = scope[s], description = scope[scope[s]], scope = scope }
 					end
 					break
 				end
@@ -239,67 +314,40 @@ return function(stats, scopeName, quality)
 	-- Describe the stats
 	local out = { }
 	local lineMap = { }
+	local translated = { }
 	for _, descriptor in ipairs(descOrdered) do
-		local val = { }
-		local stat
-		for i, s in ipairs(descriptor.description.stats) do
-			if stats[s] then
-				if type(stats[s]) == "number" then
-					val[i] = { min = stats[s], max = stats[s] }
-				else
-					val[i] = stats[s]
-				end
-				stat = s
-			else
-				val[i] = { min = 0, max = 0 }
-			end
-			val[i].fmt = "d"
-		end
+		local val, stat = buildValues(descriptor.description.stats, stats)
 		local desc = matchLimit(descriptor.description[1], val, quality)
 		if desc then
-			for _, spec in ipairs(desc) do
-				applySpecial(val, spec)
-			end
-			local statDesc = desc.text:gsub("{(%d)}", function(n) 
-				local v = val[tonumber(n)+1]
-				if v.min == v.max then
-					return s_format("%"..v.fmt, v.min)
-				else
-					return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
-				end
-			end):gsub("{}", function() 
-				local v = val[1]
-				if v.min == v.max then
-					return s_format("%"..v.fmt, v.min)
-				else
-					return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
-				end
-			end):gsub("{:%+?d}", function() 
-				local v = val[1]
-				if v.min == v.max then
-					return s_format("%"..v.fmt, v.min)
-				else
-					return s_format("(%"..v.fmt.."-%"..v.fmt..")", v.min, v.max)
-				end
-			end):gsub("{(%d):(%+?)d}", function(n, fmt)
-				local v = val[tonumber(n)+1]
-				if v.min == v.max then
-					return s_format("%"..fmt..v.fmt, v.min)
-				elseif fmt == "+" then
-					if v.max < 0 then
-						return s_format("-(%d-%d)", -v.min, -v.max)
-					else
-						return s_format("+(%d-%d)", v.min, v.max)
-					end
-				else
-					return s_format("(%"..fmt..v.fmt.."-%"..fmt..v.fmt..")", v.min, v.max)
-				end
-			end):gsub("%%%%","%%")
+			local statDesc = formatDescription(desc, val)
+			local lines = { }
 			for line in (statDesc.."\\n"):gmatch("([^\\]+)\\n") do
 				t_insert(out, line)
+				t_insert(lines, line)
 				lineMap[line] = stat
+			end
+			-- Display translation (the English lines stay the reference for parsing and lineMap)
+			local translations = getTranslations(descriptor.scope.name)
+			local translatedDescs = translations and translations[t_concat(descriptor.description.stats, "|")]
+			if translatedDescs then
+				local tVal = buildValues(descriptor.description.stats, stats, true)
+				local tDesc = matchLimit(translatedDescs, tVal, quality)
+				if tDesc then
+					local tLines = { }
+					for line in (formatDescription(tDesc, tVal).."\\n"):gmatch("([^\\]+)\\n") do
+						t_insert(tLines, line)
+					end
+					for i, line in ipairs(lines) do
+						if #tLines == #lines then
+							translated[line] = tLines[i]
+						else
+							-- Different line count: show the whole translation on the first line
+							translated[line] = i == 1 and t_concat(tLines, " ") or ""
+						end
+					end
+				end
 			end
 		end
 	end
-	return out, lineMap
+	return out, lineMap, translated
 end

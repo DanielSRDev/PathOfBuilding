@@ -13,6 +13,7 @@ local currentLanguage = "en"
 local strings = { }
 -- Game texts (passive tree names/stats...) shown in the interface only. Calculations keep using the English text.
 local treeStrings = { }
+local gemStrings -- loaded on first use: nil = not loaded yet, false = not available
 
 -- The SimpleGraphic bitmap fonts only contain ASCII glyphs, so accented letters cannot be drawn.
 -- Translations are written with correct accents and converted to plain ASCII on load.
@@ -47,6 +48,7 @@ function SetLanguage(lang)
 	currentLanguage = "en"
 	strings = { }
 	treeStrings = { }
+	gemStrings = nil
 	if not lang or lang == "en" then
 		return
 	end
@@ -100,6 +102,61 @@ end
 function TTree(kind, text)
 	local section = treeStrings[kind]
 	return section and section[text] or text
+end
+
+--- Load a game data translation table from src/Locale/<lang>/<name>.lua for the current language.
+--- Strings are converted like the interface texts (accents removed while the fonts lack them).
+---@param name string
+---@return table|nil
+function LoadLocaleData(name)
+	if currentLanguage == "en" then
+		return nil
+	end
+	local ok, loaded = pcall(LoadModule, "Locale/" .. currentLanguage .. "/" .. name)
+	if not ok or type(loaded) ~= "table" then
+		return nil
+	end
+	if not renderAccents then
+		local function strip(t)
+			for k, v in pairs(t) do
+				if type(v) == "string" then
+					t[k] = stripAccents(v)
+				elseif type(v) == "table" then
+					strip(v)
+				end
+			end
+		end
+		strip(loaded)
+	end
+	return loaded
+end
+
+--- Translate a gem/skill text for display ("names", "descriptions" or "tags"). Never use the result for matching.
+---@param kind string
+---@param text string English text from the gem data
+---@return string
+function TGem(kind, text)
+	if currentLanguage == "en" or not text then
+		return text
+	end
+	if gemStrings == nil then
+		gemStrings = LoadLocaleData("Gems") or false
+	end
+	local section = gemStrings and gemStrings[kind]
+	return section and section[text] or text
+end
+
+--- Translate a comma separated gem tag string ("Spell, AoE, Duration") for display.
+---@param tagString string
+---@return string
+function TGemTags(tagString)
+	if currentLanguage == "en" or not tagString then
+		return tagString
+	end
+	return (tagString:gsub("[^,]+", function(tag)
+		local name = tag:match("^%s*(.-)%s*$")
+		return tag:gsub(name:gsub("%p", "%%%0"), (TGem("tags", name):gsub("%%", "%%%%")))
+	end))
 end
 
 --- Return a display copy of a dropdown list with translated labels.
