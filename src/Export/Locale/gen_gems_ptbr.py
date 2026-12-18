@@ -23,7 +23,7 @@ def fetch(remote):
 
 MARKUP = re.compile(r'\[([^\]|]*)\|([^\]]*)\]|\[([^\]|]*)\]')
 def clean(s):
-    s = s.replace('\u3164', '').replace('\u2026', '...').replace('\r', '').strip()
+    s = s.replace('\u3164', '').replace('\xa0', ' ').replace('\u2026', '...').replace('\r', '').strip()
     return MARKUP.sub(lambda m: m.group(2) if m.group(2) is not None else m.group(3), s)
 
 en, pt = fetch('gems.json'), fetch('Portuguese/gems.json')

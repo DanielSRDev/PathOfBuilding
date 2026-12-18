@@ -144,7 +144,7 @@ def render_stats(DB, stats):
     return out
 MK = re.compile(r'\[([^\]|]*)\|([^\]]*)\]|\[([^\]|]*)\]')
 def unmark(s):
-    if s: s = s.replace('\u3164', '').replace('\u2026', '...')
+    if s: s = s.replace('\u3164', '').replace('\xa0', ' ').replace('\u2026', '...')
     return MK.sub(lambda m: m.group(2) if m.group(2) is not None else m.group(3), s) if s else s
 EN = load_entries([R+'en_passive.json', R+'en_passive_skill_aura.json', R+'en_passive_skill_variant.json', R+'en_stat_translations.json'], 'English')
 PT = load_entries([R+'pt_passive.json', R+'pt_passive_skill_aura.json', R+'pt_passive_skill_variant.json', R+'pt_stat_translations.json'], 'Portuguese')

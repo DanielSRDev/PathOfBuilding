@@ -159,6 +159,10 @@ function ItemDBClass:DoesItemMatchFilters(item)
 		if mode == 1 or mode == 2 then
 			-- check if any explicit mods have a mutated line
 			local searchName = item.name:lower()
+			local displayName = self:GetDisplayName(item)
+			if displayName ~= item.name then
+				searchName = searchName .. " " .. displayName:lower()
+			end
 			for _, modLine in ipairs(item.explicitModLines) do
 				if modLine.newModId then
 					searchName = "foulborn " .. searchName
@@ -189,6 +193,10 @@ function ItemDBClass:DoesItemMatchFilters(item)
 				-- Include the other side of Foulborn transformations in modifier searches.
 				local newMod = line.newModId and (data.itemMods.ItemExclusive[line.newModId] or data.itemMods.Foulborn[line.newModId])
 				local searchLine = line.line:lower()
+				local displayLine = TMod(line.line)
+				if displayLine ~= line.line then
+					searchLine = searchLine .. " " .. displayLine:lower()
+				end
 				if newMod then
 					searchLine = searchLine .. table.concat(newMod, " "):lower()
 				end
@@ -331,9 +339,17 @@ function ItemDBClass:Draw(viewPort)
 	self.ListControl.Draw(self, viewPort)
 end
 
+-- Item name in the interface language (display only)
+function ItemDBClass:GetDisplayName(item)
+	if item.title and item.baseName then
+		return TItem("uniques", item.title) .. ", " .. TItem("bases", (item.baseName:gsub(" %(.+%)", "")))
+	end
+	return item.name
+end
+
 function ItemDBClass:GetRowValue(column, index, item)
 	if item and column == 1 then
-		return colorCodes[item.rarity] .. item.name
+		return colorCodes[item.rarity] .. self:GetDisplayName(item)
 	end
 end
 

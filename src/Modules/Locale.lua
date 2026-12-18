@@ -14,6 +14,7 @@ local strings = { }
 -- Game texts (passive tree names/stats...) shown in the interface only. Calculations keep using the English text.
 local treeStrings = { }
 local gemStrings -- loaded on first use: nil = not loaded yet, false = not available
+local modTranslator -- built on first use: nil = not built yet, false = not available
 
 -- The SimpleGraphic bitmap fonts only contain ASCII glyphs, so accented letters cannot be drawn.
 -- Translations are written with correct accents and converted to plain ASCII on load.
@@ -33,13 +34,14 @@ local accentMap = {
 	["Ó"] = "O", ["Ô"] = "O", ["Õ"] = "O",
 	["Ú"] = "U",
 	["Ç"] = "C",
+	["º"] = "o", ["ª"] = "a", ["\194\160"] = " ",
 }
 
 --- Replace accented letters (UTF-8, 2 bytes) with their ASCII base letter.
 ---@param text string
 ---@return string
 local function stripAccents(text)
-	return (text:gsub("[\195][\128-\191]", accentMap))
+	return (text:gsub("[\194\195][\128-\191]", accentMap))
 end
 
 --- Load a language table from src/Locale/<lang>.lua. "en" (or a missing file) clears the table.
@@ -49,6 +51,7 @@ function SetLanguage(lang)
 	strings = { }
 	treeStrings = { }
 	gemStrings = nil
+	modTranslator = nil
 	if not lang or lang == "en" then
 		return
 	end
@@ -108,10 +111,16 @@ end
 --- Strings are converted like the interface texts (accents removed while the fonts lack them).
 ---@param name string
 ---@return table|nil
+local localeDataCache = { }
 function LoadLocaleData(name)
 	if currentLanguage == "en" then
 		return nil
 	end
+	local cacheKey = currentLanguage .. "/" .. name
+	if localeDataCache[cacheKey] ~= nil then
+		return localeDataCache[cacheKey] or nil
+	end
+	localeDataCache[cacheKey] = false
 	local ok, loaded = pcall(LoadModule, "Locale/" .. currentLanguage .. "/" .. name)
 	if not ok or type(loaded) ~= "table" then
 		return nil
@@ -128,7 +137,32 @@ function LoadLocaleData(name)
 		end
 		strip(loaded)
 	end
+	localeDataCache[cacheKey] = loaded
 	return loaded
+end
+
+--- Translate an English modifier line (item mods) for display. Lines that cannot be matched stay in English.
+---@param line string
+---@return string
+function TMod(line)
+	if currentLanguage == "en" or not line then
+		return line
+	end
+	if modTranslator == nil then
+		modTranslator = false
+		local translated = LoadLocaleData("StatDescriptions/stat_descriptions")
+		if translated then
+			local ok, translator = pcall(function()
+				return LoadModule("Modules/LocaleModLines")(LoadModule("Data/StatDescriptions/stat_descriptions"), translated)
+			end)
+			if ok then
+				modTranslator = translator
+			else
+				ConPrintf("Locale: mod line translator failed: %s", tostring(translator))
+			end
+		end
+	end
+	return modTranslator and modTranslator(line) or line
 end
 
 --- Translate a gem/skill text for display ("names", "descriptions" or "tags"). Never use the result for matching.
@@ -143,6 +177,19 @@ function TGem(kind, text)
 		gemStrings = LoadLocaleData("Gems") or false
 	end
 	local section = gemStrings and gemStrings[kind]
+	return section and section[text] or text
+end
+
+--- Translate an item text for display ("bases", "uniques" or "classes"). Never use the result for matching.
+---@param kind string
+---@param text string English text from the item data
+---@return string
+function TItem(kind, text)
+	if currentLanguage == "en" or not text then
+		return text
+	end
+	local items = LoadLocaleData("Items")
+	local section = items and items[kind]
 	return section and section[text] or text
 end
 

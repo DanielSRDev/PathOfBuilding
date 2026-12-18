@@ -255,14 +255,20 @@ function ItemListClass:GetRowValue(column, index, itemId)
 		if used == "" then
 			local slot, itemSet = self.itemsTab:GetEquippedSlotForItem(item)
 			if not slot then
-				used = "  ^9(Unused)"
+				used = T("  ^9(Unused)")
 			elseif itemSet then
-				used = "  ^9(Used in '" .. (itemSet.title or "Default") .. "')"
+				used = T("  ^9(Used in '%s')", itemSet.title or T("Default"))
 			end
 		else
-			used = "  ^9(Used in '" .. used .. "')"
+			used = T("  ^9(Used in '%s')", used)
 		end
-		return colorCodes[item.rarity] .. item.name .. used
+		local name = item.name
+		if item.title and item.baseName then
+			name = TItem("uniques", item.title) .. ", " .. TItem("bases", (item.baseName:gsub(" %(.+%)", "")))
+		elseif not item.title and item.baseName then
+			name = TItem("bases", item.name)
+		end
+		return colorCodes[item.rarity] .. name .. used
 	end
 end
 
