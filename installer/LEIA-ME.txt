@@ -1,0 +1,29 @@
+PATH OF BUILDING EM PORTUGUES (PoE 1)
+=====================================
+
+COMO INSTALAR
+1. Descompacte este .zip numa pasta qualquer (ex.: Area de Trabalho).
+2. De dois cliques em "Instalar.bat".
+   - Se o Windows mostrar "O Windows protegeu o computador", clique em
+     "Mais informacoes" e depois em "Executar assim mesmo".
+3. Aperte Enter para aceitar a pasta sugerida.
+   O instalador baixa o Path of Building oficial (cerca de 650 MB),
+   coloca a traducao e cria o atalho "Path of Building (PT-BR)"
+   na area de trabalho.
+
+Se voce ja tem o Path of Building 2.69.1 instalado, o instalador
+pergunta se quer traduzir esse. Ele guarda uma copia dos arquivos
+originais antes de mudar qualquer coisa.
+
+IMPORTANTE
+- Se o Path of Building avisar "Update Available", NAO atualize.
+  A atualizacao apaga a traducao. Clique em "Dismiss".
+- Para voltar ao ingles sem desinstalar: Options > Language / Idioma.
+
+COMO REMOVER
+De dois cliques em "Remover traducao.bat". Ele devolve os arquivos
+originais em ingles e, se o PoB foi baixado pelo instalador, pergunta
+se voce quer apagar tudo.
+
+Os calculos sao os mesmos do Path of Building oficial. So os textos
+mudam. Textos do jogo: (c) Grinding Gear Games.
